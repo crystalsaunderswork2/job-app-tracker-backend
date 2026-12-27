@@ -27,6 +27,8 @@ def create_app(config_name="development"):
     db.init_app(app)
     migrate.init_app(app, db)
 
+    from job_tracker import models
+
     from job_tracker.routes import main_bp
 
     app.register_blueprint(main_bp)
