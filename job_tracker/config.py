@@ -7,6 +7,7 @@ class Config:
     TESTING = False
 
     JWT_SECRET_KEY = os.environ.get("JWT_SECRET_KEY")
+    JWT_ACCESS_TOKEN_EXPIRES_MINUTES = 30
     DATABASE_URL = os.environ.get("DATABASE_URL")
     SQLALCHEMY_DATABASE_URI = DATABASE_URL
 
@@ -26,4 +27,4 @@ class TestingConfig(Config):
 
 class ProductionConfig(Config):
     """Production configuration."""
-    DEBUG = False 
+    DEBUG = False

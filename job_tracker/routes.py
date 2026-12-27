@@ -1,5 +1,8 @@
-from flask import Blueprint, request
-from werkzeug.security import generate_password_hash
+import jwt
+from datetime import datetime, timedelta, timezone
+
+from flask import Blueprint, current_app, request
+from werkzeug.security import check_password_hash, generate_password_hash
 
 from . import db
 from .models import User
@@ -55,3 +58,30 @@ def register():
     db.session.commit()
 
     return {"id": user.id, "username": user.username}, 201
+
+
+@main_bp.route("/auth/login", methods=["POST"])
+def login():
+    data = request.get_json(silent=True) or {}
+    username = data.get("username")
+    password = data.get("password")
+
+    user = User.query.filter_by(username=username).first()
+    if user is None or not password or not check_password_hash(user.password_hash, password):
+        return {
+            "code": "invalid_credentials",
+            "message": "Invalid username or password.",
+            "field": "username",
+        }, 401
+
+    minutes = current_app.config["JWT_ACCESS_TOKEN_EXPIRES_MINUTES"]
+    exp = int((datetime.now(timezone.utc) + timedelta(minutes=minutes)).timestamp())
+
+    payload = {
+        "sub": str(user.id),
+        "role": "user",
+        "exp": exp,
+    }
+    token = jwt.encode(payload, current_app.config["JWT_SECRET_KEY"], algorithm="HS256")
+
+    return {"access_token": token}, 200
